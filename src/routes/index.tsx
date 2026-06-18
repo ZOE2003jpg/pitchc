@@ -40,6 +40,7 @@ const BANKS = [
 ];
 
 type FormData = {
+  passport: string;
   surname: string; firstName: string; middleName: string;
   dob: Date | undefined; maritalStatus: string;
   address: string; phone: string;
@@ -54,6 +55,7 @@ type FormData = {
 };
 
 const initial: FormData = {
+  passport: "",
   surname: "", firstName: "", middleName: "",
   dob: undefined, maritalStatus: "",
   address: "", phone: "",
@@ -81,6 +83,7 @@ function LoanApplication() {
       if (!data.surname || !data.firstName || !data.dob || !data.maritalStatus || !data.address || !data.phone) {
         toast.error("Please fill all required fields."); return false;
       }
+      if (!data.passport) { toast.error("Please upload a passport photograph."); return false; }
     }
     if (step === 1) {
       if (!data.ippis || !data.dateOfEmployment || !data.dateOfRetirement || !data.paypoint || !data.monthlyIncome) {
@@ -252,9 +255,37 @@ function SectionTitle({ title, desc }: { title: string; desc?: string }) {
 }
 
 function PersonalStep({ data, update }: StepProps) {
+  const onPassport = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) { toast.error("Image must be under 3MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => update("passport", String(reader.result));
+    reader.readAsDataURL(file);
+  };
   return (
     <div>
       <SectionTitle title="Personal information" desc="Tell us a bit about yourself." />
+
+      <div className="mb-5 flex items-start gap-4">
+        <div className="w-28 h-32 rounded-md border bg-secondary/40 overflow-hidden flex items-center justify-center shrink-0">
+          {data.passport ? (
+            <img src={data.passport} alt="Passport preview" className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-[10px] text-muted-foreground text-center px-2">Passport photograph</span>
+          )}
+        </div>
+        <div className="flex-1">
+          <Label className="text-sm">Passport photograph <span className="text-destructive">*</span></Label>
+          <p className="text-xs text-muted-foreground mt-1 mb-2">Upload a recent passport-style photo (JPG/PNG, max 3MB).</p>
+          <Input type="file" accept="image/*" onChange={(e) => onPassport(e.target.files?.[0])} />
+          {data.passport && (
+            <Button type="button" variant="ghost" size="sm" className="mt-2 h-7 px-2 text-xs" onClick={() => update("passport", "")}>
+              Remove photo
+            </Button>
+          )}
+        </div>
+      </div>
+
       <div className="grid sm:grid-cols-3 gap-4">
         <Field label="Surname" required><Input value={data.surname} onChange={(e) => update("surname", e.target.value)} /></Field>
         <Field label="First name" required><Input value={data.firstName} onChange={(e) => update("firstName", e.target.value)} /></Field>
@@ -399,9 +430,28 @@ function LoanStep({ data, update }: StepProps) {
         </Field>
       </div>
 
-      <div className="mt-6 rounded-lg border bg-secondary/40 p-4 max-h-56 overflow-y-auto text-xs text-muted-foreground leading-relaxed">
-        <p className="font-semibold text-foreground mb-2">Loan agreement summary</p>
-        <p>I authorize Pitch Capital Limited to verify the information provided and authorize my employer to deduct the monthly installment at source from my salary until the loan is fully repaid. Penal charges apply on pre-liquidated loans (10% in month 1, 7.5% from months 2–6). In the event of leaving service, any outstanding balance may be recovered from terminal benefits. I declare I have no other pending payroll-deductible loan obligations without written consent from Pitch Capital Limited.</p>
+      <div className="mt-6 rounded-lg border bg-secondary/40 p-4 max-h-72 overflow-y-auto text-xs text-foreground leading-relaxed space-y-3">
+        <p className="font-semibold text-sm">Loan Agreement — Terms & Conditions</p>
+
+        <p><span className="font-semibold">1. Authorization to Verify.</span> I hereby authorize Pitch Capital Limited (hereinafter "the Company") to make any and all enquiries it considers necessary to verify the information provided in this application, including but not limited to references to my employer, bankers, credit bureaus, and any other person or institution.</p>
+
+        <p><span className="font-semibold">2. Salary Deduction at Source.</span> I irrevocably authorize my employer and/or the relevant salary-paying authority (IPPIS, State Treasury, or Parastatal) to deduct from my monthly salary the agreed instalment and remit same directly to Pitch Capital Limited, until the loan together with all interest, fees and charges has been fully repaid.</p>
+
+        <p><span className="font-semibold">3. Interest, Fees & Charges.</span> The loan attracts interest, management fees, insurance and processing fees at the prevailing rate published by the Company at the time of disbursement. I acknowledge that these charges form part of the total repayable amount.</p>
+
+        <p><span className="font-semibold">4. Pre-Liquidation / Top-Up Penalty.</span> Any pre-liquidation, refinancing, or top-up of this loan attracts a penal charge of ten percent (10%) of the outstanding principal in the first month, and seven and a half percent (7.5%) per month from the second month up to the sixth month. After the sixth month, the Company's standard pre-liquidation policy shall apply.</p>
+
+        <p><span className="font-semibold">5. Default & Recovery.</span> Failure to meet any repayment when due shall constitute default. In the event of default, the entire outstanding balance shall become immediately due and payable, and the Company shall be entitled to recover same through any lawful means, including direct debit on my designated and alternate bank accounts, instruction to my employer, or legal action — the cost of which shall be borne by me.</p>
+
+        <p><span className="font-semibold">6. Leaving Service.</span> Should I resign, retire, be dismissed, transferred, or otherwise leave service before the loan is fully repaid, I irrevocably authorize my employer to recover any outstanding balance from my terminal benefits, gratuity, pension, or any other entitlement due to me, and remit same to Pitch Capital Limited.</p>
+
+        <p><span className="font-semibold">7. Existing Obligations.</span> I declare that I have no other pending payroll-deductible loan obligation that has not been disclosed in this application, and I undertake not to obtain any further salary-deductible facility from any other institution without the prior written consent of Pitch Capital Limited while this loan subsists.</p>
+
+        <p><span className="font-semibold">8. Bank Account Mandate.</span> I confirm that the bank account details provided are correct and are in my name. I authorize the Company to place a lien on, set off against, or debit the said account (and the alternate account provided) for any sum due under this agreement.</p>
+
+        <p><span className="font-semibold">9. Data & Credit Reporting.</span> I consent to my personal and credit information being shared with licensed credit bureaus, the Central Bank of Nigeria, and other regulatory bodies, and to my details being reported in the event of default.</p>
+
+        <p><span className="font-semibold">10. Declaration.</span> I declare that the information provided in this application is true, complete and accurate to the best of my knowledge, and I understand that any false statement may result in the rejection of this application, recall of the facility, and/or prosecution. I have read and understood the terms above and accept them without reservation.</p>
       </div>
 
       <div className="mt-4 flex items-start gap-3">
