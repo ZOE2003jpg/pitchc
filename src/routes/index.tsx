@@ -83,6 +83,7 @@ function LoanApplication() {
       if (!data.surname || !data.firstName || !data.dob || !data.maritalStatus || !data.address || !data.phone) {
         toast.error("Please fill all required fields."); return false;
       }
+      if (!data.passport) { toast.error("Please upload a passport photograph."); return false; }
     }
     if (step === 1) {
       if (!data.ippis || !data.dateOfEmployment || !data.dateOfRetirement || !data.paypoint || !data.monthlyIncome) {
