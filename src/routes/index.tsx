@@ -430,9 +430,28 @@ function LoanStep({ data, update }: StepProps) {
         </Field>
       </div>
 
-      <div className="mt-6 rounded-lg border bg-secondary/40 p-4 max-h-56 overflow-y-auto text-xs text-muted-foreground leading-relaxed">
-        <p className="font-semibold text-foreground mb-2">Loan agreement summary</p>
-        <p>I authorize Pitch Capital Limited to verify the information provided and authorize my employer to deduct the monthly installment at source from my salary until the loan is fully repaid. Penal charges apply on pre-liquidated loans (10% in month 1, 7.5% from months 2–6). In the event of leaving service, any outstanding balance may be recovered from terminal benefits. I declare I have no other pending payroll-deductible loan obligations without written consent from Pitch Capital Limited.</p>
+      <div className="mt-6 rounded-lg border bg-secondary/40 p-4 max-h-72 overflow-y-auto text-xs text-foreground leading-relaxed space-y-3">
+        <p className="font-semibold text-sm">Loan Agreement — Terms & Conditions</p>
+
+        <p><span className="font-semibold">1. Authorization to Verify.</span> I hereby authorize Pitch Capital Limited (hereinafter "the Company") to make any and all enquiries it considers necessary to verify the information provided in this application, including but not limited to references to my employer, bankers, credit bureaus, and any other person or institution.</p>
+
+        <p><span className="font-semibold">2. Salary Deduction at Source.</span> I irrevocably authorize my employer and/or the relevant salary-paying authority (IPPIS, State Treasury, or Parastatal) to deduct from my monthly salary the agreed instalment and remit same directly to Pitch Capital Limited, until the loan together with all interest, fees and charges has been fully repaid.</p>
+
+        <p><span className="font-semibold">3. Interest, Fees & Charges.</span> The loan attracts interest, management fees, insurance and processing fees at the prevailing rate published by the Company at the time of disbursement. I acknowledge that these charges form part of the total repayable amount.</p>
+
+        <p><span className="font-semibold">4. Pre-Liquidation / Top-Up Penalty.</span> Any pre-liquidation, refinancing, or top-up of this loan attracts a penal charge of ten percent (10%) of the outstanding principal in the first month, and seven and a half percent (7.5%) per month from the second month up to the sixth month. After the sixth month, the Company's standard pre-liquidation policy shall apply.</p>
+
+        <p><span className="font-semibold">5. Default & Recovery.</span> Failure to meet any repayment when due shall constitute default. In the event of default, the entire outstanding balance shall become immediately due and payable, and the Company shall be entitled to recover same through any lawful means, including direct debit on my designated and alternate bank accounts, instruction to my employer, or legal action — the cost of which shall be borne by me.</p>
+
+        <p><span className="font-semibold">6. Leaving Service.</span> Should I resign, retire, be dismissed, transferred, or otherwise leave service before the loan is fully repaid, I irrevocably authorize my employer to recover any outstanding balance from my terminal benefits, gratuity, pension, or any other entitlement due to me, and remit same to Pitch Capital Limited.</p>
+
+        <p><span className="font-semibold">7. Existing Obligations.</span> I declare that I have no other pending payroll-deductible loan obligation that has not been disclosed in this application, and I undertake not to obtain any further salary-deductible facility from any other institution without the prior written consent of Pitch Capital Limited while this loan subsists.</p>
+
+        <p><span className="font-semibold">8. Bank Account Mandate.</span> I confirm that the bank account details provided are correct and are in my name. I authorize the Company to place a lien on, set off against, or debit the said account (and the alternate account provided) for any sum due under this agreement.</p>
+
+        <p><span className="font-semibold">9. Data & Credit Reporting.</span> I consent to my personal and credit information being shared with licensed credit bureaus, the Central Bank of Nigeria, and other regulatory bodies, and to my details being reported in the event of default.</p>
+
+        <p><span className="font-semibold">10. Declaration.</span> I declare that the information provided in this application is true, complete and accurate to the best of my knowledge, and I understand that any false statement may result in the rejection of this application, recall of the facility, and/or prosecution. I have read and understood the terms above and accept them without reservation.</p>
       </div>
 
       <div className="mt-4 flex items-start gap-3">
