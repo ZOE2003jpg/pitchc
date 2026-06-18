@@ -255,9 +255,37 @@ function SectionTitle({ title, desc }: { title: string; desc?: string }) {
 }
 
 function PersonalStep({ data, update }: StepProps) {
+  const onPassport = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) { toast.error("Image must be under 3MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => update("passport", String(reader.result));
+    reader.readAsDataURL(file);
+  };
   return (
     <div>
       <SectionTitle title="Personal information" desc="Tell us a bit about yourself." />
+
+      <div className="mb-5 flex items-start gap-4">
+        <div className="w-28 h-32 rounded-md border bg-secondary/40 overflow-hidden flex items-center justify-center shrink-0">
+          {data.passport ? (
+            <img src={data.passport} alt="Passport preview" className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-[10px] text-muted-foreground text-center px-2">Passport photograph</span>
+          )}
+        </div>
+        <div className="flex-1">
+          <Label className="text-sm">Passport photograph <span className="text-destructive">*</span></Label>
+          <p className="text-xs text-muted-foreground mt-1 mb-2">Upload a recent passport-style photo (JPG/PNG, max 3MB).</p>
+          <Input type="file" accept="image/*" onChange={(e) => onPassport(e.target.files?.[0])} />
+          {data.passport && (
+            <Button type="button" variant="ghost" size="sm" className="mt-2 h-7 px-2 text-xs" onClick={() => update("passport", "")}>
+              Remove photo
+            </Button>
+          )}
+        </div>
+      </div>
+
       <div className="grid sm:grid-cols-3 gap-4">
         <Field label="Surname" required><Input value={data.surname} onChange={(e) => update("surname", e.target.value)} /></Field>
         <Field label="First name" required><Input value={data.firstName} onChange={(e) => update("firstName", e.target.value)} /></Field>
