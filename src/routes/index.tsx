@@ -40,6 +40,7 @@ const BANKS = [
 ];
 
 type FormData = {
+  passport: string;
   surname: string; firstName: string; middleName: string;
   dob: Date | undefined; maritalStatus: string;
   address: string; phone: string;
@@ -54,6 +55,7 @@ type FormData = {
 };
 
 const initial: FormData = {
+  passport: "",
   surname: "", firstName: "", middleName: "",
   dob: undefined, maritalStatus: "",
   address: "", phone: "",
