@@ -87,7 +87,7 @@ function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Add phone number" />
                 </div>
                 <div className="sm:col-span-2">
                   <Button type="submit">Save changes</Button>
