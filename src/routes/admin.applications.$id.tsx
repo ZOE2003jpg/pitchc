@@ -35,7 +35,7 @@ export const Route = createFileRoute("/admin/applications/$id")({
   ),
 });
 
-function Section({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) {
+function Section({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: React.ReactNode }) {
   return (
     <Card>
       <CardHeader className="pb-3">
