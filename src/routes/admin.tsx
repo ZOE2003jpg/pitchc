@@ -110,16 +110,19 @@ function AdminLayout() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2 px-2">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">AD</AvatarFallback>
+                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">{session.initials}</AvatarFallback>
                     </Avatar>
                     <div className="hidden text-left sm:block">
-                      <div className="text-sm font-semibold leading-none">Admin</div>
-                      <div className="text-xs text-muted-foreground">Administrator</div>
+                      <div className="text-sm font-semibold leading-none">{session.name}</div>
+                      <div className="text-xs text-muted-foreground">{session.role}</div>
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel>My account</DropdownMenuLabel>
+                  <DropdownMenuLabel>
+                    <div className="font-semibold">{session.name}</div>
+                    <div className="text-xs font-normal text-muted-foreground truncate">{session.email}</div>
+                  </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/admin/profile">Profile</Link>
@@ -128,8 +131,8 @@ function AdminLayout() {
                     <Link to="/admin/profile">Settings</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/" className="text-destructive">Logout</Link>
+                  <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
+                    Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
