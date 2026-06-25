@@ -93,3 +93,10 @@
     font-family: ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: white !important; }
+  .print\:hidden { display: none !important; }
+  aside, header[class*="sticky"] { display: none !important; }
+}
