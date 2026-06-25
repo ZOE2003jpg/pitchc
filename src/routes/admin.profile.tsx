@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { getSession } from "@/lib/admin-auth";
+import { getSession, getProfile, saveProfile, getDisplayIdentity } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/admin/profile")({
   head: () => ({ meta: [{ title: "Profile — Admin" }] }),
@@ -20,21 +20,22 @@ function ProfilePage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState("Administrator");
-  const [initials, setInitials] = useState("AD");
+  const [role, setRole] = useState("");
+  const [initials, setInitials] = useState("A");
 
   useEffect(() => {
     const s = getSession();
-    if (s) {
-      setName(s.name);
-      setEmail(s.email);
-      setRole(s.role);
-      setInitials(s.initials);
-    }
+    const p = getProfile();
+    const id = getDisplayIdentity();
+    if (s) setEmail(s.email);
+    setName(p.name);
+    setPhone(p.phone);
+    setRole(p.role);
+    setInitials(id.initials);
   }, []);
 
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
-  const [settings, setSettings] = useState({ emailAlerts: true, weeklyReport: true, twoFA: false });
+  const [settings, setSettings] = useState({ emailAlerts: false, weeklyReport: false, twoFA: false });
 
   return (
     <div className="space-y-6">
@@ -50,17 +51,17 @@ function ProfilePage() {
               <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">{initials}</AvatarFallback>
             </Avatar>
             <div>
-              <div className="text-lg font-bold">{name}</div>
-              <div className="text-sm text-muted-foreground">{role}</div>
+              <div className="text-lg font-bold">{name || "Unnamed admin"}</div>
+              <div className="text-sm text-muted-foreground">{role || "No role set"}</div>
             </div>
             <div className="mt-2 flex w-full flex-col gap-2 text-sm">
               <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
-                <span className="truncate">{email}</span>
+                <span className="truncate">{email || "—"}</span>
               </div>
               <div className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2">
                 <Shield className="h-4 w-4 text-muted-foreground" />
-                <span>Role: {role}</span>
+                <span>Role: {role || "—"}</span>
               </div>
             </div>
           </CardContent>
@@ -74,20 +75,29 @@ function ProfilePage() {
             </CardHeader>
             <CardContent>
               <form
-                onSubmit={(e) => { e.preventDefault(); toast.success("Profile updated"); }}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveProfile({ name: name.trim(), phone: phone.trim(), role: role.trim() });
+                  setInitials(getDisplayIdentity().initials);
+                  toast.success("Profile updated");
+                }}
                 className="grid grid-cols-1 gap-4 sm:grid-cols-2"
               >
                 <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="name">Full name</Label>
-                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your full name" />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Input id="email" type="email" value={email} disabled />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone</Label>
                   <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Add phone number" />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="role">Role / title</Label>
+                  <Input id="role" value={role} onChange={(e) => setRole(e.target.value)} placeholder="e.g. Administrator" />
                 </div>
                 <div className="sm:col-span-2">
                   <Button type="submit">Save changes</Button>
