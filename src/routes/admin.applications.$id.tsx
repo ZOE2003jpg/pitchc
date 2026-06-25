@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { format } from "date-fns";
 import {
   ArrowLeft, Printer, FileText, User, Briefcase, Banknote, Users, Paperclip, Info, Check, XCircle, Clock, Building2,
+  type LucideIcon,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
