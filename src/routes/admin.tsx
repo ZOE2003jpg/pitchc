@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Bell, Search } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
@@ -15,6 +16,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Toaster } from "@/components/ui/sonner";
+import { getSession, logout, type AdminSession } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -27,6 +29,44 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isLoginRoute = pathname === "/admin/login";
+  const [session, setSession] = useState<AdminSession | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    const s = getSession();
+    setSession(s);
+    setChecked(true);
+    if (!s && !isLoginRoute) {
+      navigate({ to: "/admin/login", replace: true });
+    }
+  }, [navigate, isLoginRoute, pathname]);
+
+  function handleLogout() {
+    logout();
+    setSession(null);
+    navigate({ to: "/admin/login", replace: true });
+  }
+
+  if (isLoginRoute) {
+    return (
+      <>
+        <Outlet />
+        <Toaster />
+      </>
+    );
+  }
+
+  if (!checked || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
+        <div className="text-sm text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-muted/30">
@@ -70,16 +110,19 @@ function AdminLayout() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2 px-2">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">AD</AvatarFallback>
+                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">{session.initials}</AvatarFallback>
                     </Avatar>
                     <div className="hidden text-left sm:block">
-                      <div className="text-sm font-semibold leading-none">Admin</div>
-                      <div className="text-xs text-muted-foreground">Administrator</div>
+                      <div className="text-sm font-semibold leading-none">{session.name}</div>
+                      <div className="text-xs text-muted-foreground">{session.role}</div>
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
-                  <DropdownMenuLabel>My account</DropdownMenuLabel>
+                  <DropdownMenuLabel>
+                    <div className="font-semibold">{session.name}</div>
+                    <div className="text-xs font-normal text-muted-foreground truncate">{session.email}</div>
+                  </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/admin/profile">Profile</Link>
@@ -88,8 +131,8 @@ function AdminLayout() {
                     <Link to="/admin/profile">Settings</Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/" className="text-destructive">Logout</Link>
+                  <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
+                    Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
