@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { User, Lock, Settings as SettingsIcon, Mail, Shield } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getSession } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/admin/profile")({
   head: () => ({ meta: [{ title: "Profile — Admin" }] }),
@@ -16,10 +17,21 @@ export const Route = createFileRoute("/admin/profile")({
 });
 
 function ProfilePage() {
-  const [name, setName] = useState("Admin User");
-  const [email, setEmail] = useState("admin@pitchcapital.ng");
-  const [phone, setPhone] = useState("+234 800 000 0000");
-  const [role] = useState("Administrator");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [role, setRole] = useState("Administrator");
+  const [initials, setInitials] = useState("AD");
+
+  useEffect(() => {
+    const s = getSession();
+    if (s) {
+      setName(s.name);
+      setEmail(s.email);
+      setRole(s.role);
+      setInitials(s.initials);
+    }
+  }, []);
 
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [settings, setSettings] = useState({ emailAlerts: true, weeklyReport: true, twoFA: false });
@@ -35,7 +47,7 @@ function ProfilePage() {
         <Card className="lg:col-span-1">
           <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
             <Avatar className="h-24 w-24">
-              <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">AD</AvatarFallback>
+              <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">{initials}</AvatarFallback>
             </Avatar>
             <div>
               <div className="text-lg font-bold">{name}</div>
@@ -75,7 +87,7 @@ function ProfilePage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Add phone number" />
                 </div>
                 <div className="sm:col-span-2">
                   <Button type="submit">Save changes</Button>
