@@ -79,6 +79,16 @@ function load(): Application[] {
   return cache;
 }
 
+function persist() {
+  if (typeof window !== "undefined" && cache) {
+    window.localStorage.setItem(KEY, JSON.stringify(cache));
+  }
+}
+
+export function getAllApplications(): Application[] {
+  return load();
+}
+
 export function getApplicationById(id: string): Application | undefined {
   return load().find((a) => a.id === id);
 }
