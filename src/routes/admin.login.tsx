@@ -125,15 +125,6 @@ function AdminLogin() {
               </Button>
             </form>
 
-            <div className="mt-6 rounded-lg border border-dashed border-primary/30 bg-primary/5 p-3 text-xs">
-              <p className="font-semibold text-foreground mb-1">Demo credentials</p>
-              <p className="text-muted-foreground">
-                Email: <span className="font-mono text-foreground">{MOCK_ADMIN.email}</span>
-              </p>
-              <p className="text-muted-foreground">
-                Password: <span className="font-mono text-foreground">{MOCK_ADMIN.password}</span>
-              </p>
-            </div>
           </CardContent>
         </Card>
 
