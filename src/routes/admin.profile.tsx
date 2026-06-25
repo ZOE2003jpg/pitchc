@@ -47,7 +47,7 @@ function ProfilePage() {
         <Card className="lg:col-span-1">
           <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
             <Avatar className="h-24 w-24">
-              <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">AD</AvatarFallback>
+              <AvatarFallback className="bg-primary text-primary-foreground text-2xl font-bold">{initials}</AvatarFallback>
             </Avatar>
             <div>
               <div className="text-lg font-bold">{name}</div>
