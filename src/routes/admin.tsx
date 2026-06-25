@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+
 import { Toaster } from "@/components/ui/sonner";
 import { getSession, logout, type AdminSession } from "@/lib/admin-auth";
 
@@ -83,26 +83,14 @@ function AdminLayout() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative">
                     <Bell className="h-5 w-5" />
-                    <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80">
-                  <DropdownMenuLabel className="flex items-center justify-between">
-                    Notifications <Badge variant="secondary">3 new</Badge>
-                  </DropdownMenuLabel>
+                  <DropdownMenuLabel>Notifications</DropdownMenuLabel>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="flex-col items-start gap-0.5">
-                    <span className="text-sm font-medium">New application submitted</span>
-                    <span className="text-xs text-muted-foreground">Adaeze Okafor • 2 min ago</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="flex-col items-start gap-0.5">
-                    <span className="text-sm font-medium">Loan approved</span>
-                    <span className="text-xs text-muted-foreground">PC-10009 • 1 hr ago</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="flex-col items-start gap-0.5">
-                    <span className="text-sm font-medium">Document re-upload requested</span>
-                    <span className="text-xs text-muted-foreground">PC-10003 • 3 hr ago</span>
-                  </DropdownMenuItem>
+                  <div className="px-3 py-6 text-center text-sm text-muted-foreground">
+                    You have no new notifications
+                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
 
