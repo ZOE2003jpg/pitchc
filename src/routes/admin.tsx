@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+
 import { Toaster } from "@/components/ui/sonner";
 import { getSession, logout, type AdminSession } from "@/lib/admin-auth";
 
