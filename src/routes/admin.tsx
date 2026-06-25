@@ -1,9 +1,8 @@
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bell, Search } from "lucide-react";
+import { Bell } from "lucide-react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,7 +15,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 import { Toaster } from "@/components/ui/sonner";
-import { getSession, logout, type AdminSession } from "@/lib/admin-auth";
+import { getSession, logout, getDisplayIdentity } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -32,12 +31,14 @@ function AdminLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isLoginRoute = pathname === "/admin/login";
-  const [session, setSession] = useState<AdminSession | null>(null);
+  const [authed, setAuthed] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [identity, setIdentity] = useState({ email: "", name: "", role: "", initials: "A" });
 
   useEffect(() => {
     const s = getSession();
-    setSession(s);
+    setAuthed(!!s);
+    setIdentity(getDisplayIdentity());
     setChecked(true);
     if (!s && !isLoginRoute) {
       navigate({ to: "/admin/login", replace: true });
@@ -46,7 +47,7 @@ function AdminLayout() {
 
   function handleLogout() {
     logout();
-    setSession(null);
+    setAuthed(false);
     navigate({ to: "/admin/login", replace: true });
   }
 
@@ -59,13 +60,16 @@ function AdminLayout() {
     );
   }
 
-  if (!checked || !session) {
+  if (!checked || !authed) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-muted/30">
         <div className="text-sm text-muted-foreground">Loading...</div>
       </div>
     );
   }
+
+  const displayName = identity.name || "Admin";
+  const displayRole = identity.role || "Administrator";
 
   return (
     <SidebarProvider>
@@ -74,10 +78,6 @@ function AdminLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur sm:px-6 print:hidden">
             <SidebarTrigger />
-            <div className="relative ml-2 hidden max-w-md flex-1 md:block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input placeholder="Search applications, applicants..." className="pl-9" />
-            </div>
             <div className="ml-auto flex items-center gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -98,18 +98,18 @@ function AdminLayout() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center gap-2 px-2">
                     <Avatar className="h-8 w-8">
-                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">{session.initials}</AvatarFallback>
+                      <AvatarFallback className="bg-primary text-primary-foreground text-xs font-bold">{identity.initials}</AvatarFallback>
                     </Avatar>
                     <div className="hidden text-left sm:block">
-                      <div className="text-sm font-semibold leading-none">{session.name}</div>
-                      <div className="text-xs text-muted-foreground">{session.role}</div>
+                      <div className="text-sm font-semibold leading-none">{displayName}</div>
+                      <div className="text-xs text-muted-foreground">{displayRole}</div>
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
                   <DropdownMenuLabel>
-                    <div className="font-semibold">{session.name}</div>
-                    <div className="text-xs font-normal text-muted-foreground truncate">{session.email}</div>
+                    <div className="font-semibold">{displayName}</div>
+                    <div className="text-xs font-normal text-muted-foreground truncate">{identity.email}</div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>

@@ -40,7 +40,7 @@ function AdminLogin() {
       const session = login(email, password);
       setLoading(false);
       if (session) {
-        toast.success("Welcome back, " + session.name);
+        toast.success("Welcome back");
         navigate({ to: "/admin" });
       } else {
         toast.error("Invalid email or password");
