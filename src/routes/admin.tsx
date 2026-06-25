@@ -29,6 +29,44 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminLayout() {
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isLoginRoute = pathname === "/admin/login";
+  const [session, setSession] = useState<AdminSession | null>(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    const s = getSession();
+    setSession(s);
+    setChecked(true);
+    if (!s && !isLoginRoute) {
+      navigate({ to: "/admin/login", replace: true });
+    }
+  }, [navigate, isLoginRoute, pathname]);
+
+  function handleLogout() {
+    logout();
+    setSession(null);
+    navigate({ to: "/admin/login", replace: true });
+  }
+
+  if (isLoginRoute) {
+    return (
+      <>
+        <Outlet />
+        <Toaster />
+      </>
+    );
+  }
+
+  if (!checked || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-muted/30">
+        <div className="text-sm text-muted-foreground">Loading...</div>
+      </div>
+    );
+  }
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full bg-muted/30">
